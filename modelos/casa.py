@@ -286,6 +286,20 @@ def torre():
     torno([(15.35, 51.9), (15.55, 52), (15.5, 52.25), (15.3, 52.2)], m.lat, 64, cerrado=True)
     for k in range(48): a = TAU * k / 48; x, y = math.cos(a) * 15.4, math.sin(a) * 15.4; tubo([(x, y, 48.3), (x, y, 52)], .16 if k % 4 == 0 else .07, m.hie, 6); k % 4 == 0 and esfera((x, y, 52.5), .32, m.lat, 10)
 
+def pasillo():
+    """Galeria que une la casa con la torre."""
+    m = M()
+    for s in (-1, 1):
+        caja((-29.4, s * 3.6, 5), (11, .6, 9.2), m.cal, bisel=0); [caja((x, s * 3.95, 5), (.45, .25, 9.2), m.oscz) for x in (-33.6, -29.4, -25.4)]; caja((-29.4, s * 3.95, 9.3), (11, .3, .5), m.osc)
+        for f in range(2):
+            x = -34.8 + f * .7
+            while x < -24.6: w = R(1.4, 2.3); caja((x + w / 2, s * 4.05, .55 + f * .95), (w - .1, .7, .9), random.choice((m.pie, m.pieb)), (0, 0, R(-2, 2)), .13, 1); x += w
+        for f in range(4):
+            x = -35 + (f % 2) * .8
+            while x < -24.2: w = R(1.4, 2); caja((x + w / 2, s * (4.5 - f * 1.22), 9.75 + f * .66), (w - .08, 1.75, .17), random.choice((m.piz, m.piz2)), (-s * 28, 0, R(-1.5, 1.5)), .05, 1); x += w
+        ventana(-31.5, s * 3.9, 5.6, 0 if s < 0 else 180, m, 2.2, 3, False)
+    tubo([(-35, 0, 12.15), (-24.2, 0, 12.15)], .45, m.cor, 10)
+
 def linterna():
     """Sala de la lampara: acristalado en rombos, cupula de cobre y veleta."""
     m = M(); cob = mat('#d8694c', '#8b3c2d', .7, .5, .2, bump=.4); torno([(11.9, 48.4), (12, 48.5), (12, 49.4), (11.6, 49.5), (11.3, 48.5)], m.cre, 64); torno([(11.4, 55.4), (12, 55.5), (12.3, 56), (11.4, 56.1)], m.hie, 64)
@@ -299,12 +313,12 @@ def linterna():
     D = [(-2.0, 1.9), (-1.5, 1.35), (-1.35, .0), (-1.0, 0), (-.9, .75), (.6, .75), (.75, 0), (1.1, 0), (1.15, 1.2), (1.45, 1.75), (2.1, 1.85), (2.05, 2.2), (1.55, 2.4), (1.4, 2.85), (1.15, 2.45), (.95, 1.75), (-1.2, 1.7), (-1.75, 2.5)]; i = len(PIEZAS); malla([(x, 0, z) for x, z in D], [tuple(range(len(D)))], m.lat, False); modif(PIEZAS[-1], 'TRIANGULATE'); modif(PIEZAS[-1], 'SOLIDIFY', thickness=.18); tubo([(-3, 0, -.3), (3, 0, -.3)], .1, m.hie, 6); malla([(3, 0, .1), (3.8, 0, -.3), (3, 0, -.7)], [(0, 1, 2)], m.hie, False); modif(PIEZAS[-1], 'SOLIDIFY', thickness=.12); grupo(i, (0, 0, 72), (0, 0, -25), 1.25)
 
 MUEBLES = {'estufa': estufa, 'gramofono': gramofono, 'cama_perro': cama_perro, 'cuencos': cuencos, 'sofa': sofa, 'litera': litera, 'despensa': despensa, 'radio': radio_, 'generador': generador, 'campana': campana, 'ancla_vieja': ancla_vieja, 'bomba': bomba, 'barca': barca, 'caja_muelle': caja_muelle, 'baul': baul, 'lente': lente, 'mecanismo': mecanismo, 'farola': farola, 'puerta': puerta}
-EDIFICIO = {'muros': muros, 'tejado': tejado, 'torre': torre, 'linterna': linterna}
+EDIFICIO = {'pasillo': pasillo, 'muros': muros, 'tejado': tejado, 'torre': torre, 'linterna': linterna}
 
 def conjunto(ruta, muestras=24):
-    limpiar(); muros(); i = len(PIEZAS); puerta(); grupo(i, (-9.5, -16, .6)); tejado(); i = len(PIEZAS); torre(); linterna(); lente_i = len(PIEZAS); lente(); grupo(lente_i, (0, 0, 48.4)); grupo(i, (-46, 0, 0)); m = M(); caja((-29.4, 0, 5), (11, 7.6, 9.2), m.cal); [caja((-29.4, s * 2.2, 10.7), (11.5, 5.2, .4), m.piz, (-s * 28, 0, 0)) for s in (-1, 1)]
+    limpiar(); muros(); i = len(PIEZAS); puerta(); grupo(i, (-9.5, -16, .6)); tejado(); i = len(PIEZAS); torre(); linterna(); lente_i = len(PIEZAS); lente(); grupo(lente_i, (0, 0, 48.4)); grupo(i, (-46, 0, 0)); pasillo()
     for f, p in ((farola, (-3, -22, 0)), (bomba, (-18, -26, 0)), (campana, (20, -30, 0)), (baul, (4, -24, 0)), (barca, (30, -22, 0))): i = len(PIEZAS); f(); grupo(i, p)
-    ob = list(PIEZAS); foto(ruta, 1200, 900, muestras, -24, .1, '#6fa5a3', 1.25, 1.32, ob, 1.25, '#6d8a5a')
+    ob = list(PIEZAS); foto(ruta, 1200, 900, muestras, -24, .1, '#6fa5a3', 1.25, 1.12, ob, 1.25, '#6d8a5a')
 
 if __name__ == '__main__':
     out = sys.argv[1]; os.makedirs(out, exist_ok=True); rapido = 'rapido' in sys.argv; T = {**MUEBLES, **EDIFICIO}
