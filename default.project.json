@@ -1,0 +1,22 @@
+{
+  "name": "Dogwatch",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": { "Shared": { "$path": "src/shared" } },
+    "ServerScriptService": { "Server": { "$path": "src/server" } },
+    "StarterPlayer": {
+      "$properties": { "CameraMaxZoomDistance": 14, "CharacterWalkSpeed": 15 },
+      "StarterPlayerScripts": { "Client": { "$path": "src/client" } }
+    },
+    "Workspace": { "$properties": { "FallenPartsDestroyHeight": -200 } },
+    "Lighting": {
+      "$properties": {
+        "Ambient": [0.22, 0.25, 0.3], "OutdoorAmbient": [0.3, 0.34, 0.4],
+        "Brightness": 2, "ClockTime": 17.2, "GlobalShadows": true, "EnvironmentDiffuseScale": 0.4
+      },
+      "Atmosphere": { "$className": "Atmosphere", "$properties": { "Density": 0.34, "Offset": 0.1, "Haze": 1.6, "Color": [0.62, 0.72, 0.76], "Decay": [0.25, 0.34, 0.4] } },
+      "Tono": { "$className": "ColorCorrectionEffect", "$properties": { "Contrast": 0.06, "Saturation": -0.08 } }
+    },
+    "SoundService": { "$properties": { "RespectFilteringEnabled": true } }
+  }
+}

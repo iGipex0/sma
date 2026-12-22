@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Visor de Dogwatch</title>
+<meta name="claude:search" content="Visor 3D del juego de Roblox Dogwatch. Permite girar y ampliar la isla del faro, entrar en la casa y la torre, alternar día y noche, y ver uno a uno los 14 enemigos y las 6 razas de perro. Escena de piezas de colores verde mar, crema y coral a pantalla completa.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@600;700&family=Figtree:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--sea:#174b50;--deep:#103a3f;--cream:#f3ecd8;--coral:#f0785a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--sea);color:var(--cream);font:16px/1.45 Figtree,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+main{flex:1;position:relative;min-height:0}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+header{position:absolute;left:16px;top:12px;right:16px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none;z-index:1}
+h1{font:700 34px/1.05 "Zilla Slab",Georgia,serif;margin:0;text-shadow:0 2px 12px #0008}
+button{font:600 16px/1 Figtree,system-ui,sans-serif;min-height:44px;padding:0 16px;border:0;border-radius:6px;background:var(--sea);color:var(--cream);cursor:pointer;flex:none}
+header button{pointer-events:auto;background:var(--cream);color:var(--deep)}
+button[aria-pressed=true]{background:var(--coral);color:#2a0f08}
+button:focus-visible{outline:3px solid var(--cream);outline-offset:2px}
+footer{background:var(--deep);padding:12px 0 max(12px,env(safe-area-inset-bottom,0px))}
+.row{display:flex;gap:8px;overflow-x:auto;padding:4px 16px;scrollbar-width:thin}
+#info{margin:8px 16px 4px;min-height:3em;max-width:70ch}
+#info b{font:600 20px/1.2 "Zilla Slab",Georgia,serif;display:block}
+</style></head><body>
+<main><header><h1>Dogwatch</h1><button id="luz" type="button">Ver de noche</button></header><canvas id="c" aria-label="Escena 3D del juego"></canvas></main>
+<footer><nav class="row" id="tabs"></nav><p id="info">Cargando la isla…</p><div class="row" id="items"></div></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>{
+const D=/*DATOS*/;
+const $=i=>document.getElementById(i),T=THREE,V=(a)=>new T.Vector3(...a);
+const TOP=/^(Roof|Ceiling|Gable|Chimney|Cord|HallRoof|ShedRoof)$/;
+const R=new T.WebGLRenderer({canvas:$('c'),antialias:true});R.outputEncoding=T.sRGBEncoding;R.setPixelRatio(Math.min(devicePixelRatio,2));
+const S=new T.Scene(),cam=new T.PerspectiveCamera(60,1,.1,1600),hemi=new T.HemisphereLight(),sun=new T.DirectionalLight();S.add(hemi,sun);sun.position.set(90,130,110);
+const shape=(k,a,b,c)=>{if(k=='s')return new T.SphereGeometry(Math.min(a,b,c)/2,18,12);if(k=='c'){const r=Math.min(b,c)/2;return new T.CylinderGeometry(r,r,a,r>20?64:20).rotateZ(Math.PI/2)}
+ if(k=='w'){const x=a/2,y=b/2,z=c/2,v=[[-x,-y,-z],[x,-y,-z],[-x,-y,z],[x,-y,z],[-x,y,z],[x,y,z]],g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([0,1,3,0,3,2,2,3,5,2,5,4,0,4,5,0,5,1,0,2,4,1,5,3].flatMap(i=>v[i]),3));g.computeVertexNormals();return g}
+ return new T.BoxGeometry(a,b,c)};
+// Junta todas las piezas en pocas mallas para que vaya fluido en el movil
+const build=parts=>{const G=new T.Group(),B={};for(const[n,k,col,t,neon,a,b,c,x,y,z,...m]of parts){if(/^Beam/.test(n))continue;
+ const key=(TOP.test(n)?'techo':'base')+'|'+t+'|'+neon,q=B[key]||(B[key]={p:[],n:[],c:[]});let g=shape(k,a,b,c);if(g.index)g=g.toNonIndexed();
+ g.applyMatrix4(new T.Matrix4().set(m[0],m[1],m[2],x,m[3],m[4],m[5],y,m[6],m[7],m[8],z,0,0,0,1));const C=new T.Color(col).convertSRGBToLinear(),P=g.attributes.position.array,N=g.attributes.normal.array;
+ for(let i=0;i<P.length;i+=3){q.p.push(P[i],P[i+1],P[i+2]);q.n.push(N[i],N[i+1],N[i+2]);q.c.push(C.r,C.g,C.b)}}
+ for(const key in B){const[l,t,neon]=key.split('|'),q=B[key],g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(q.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(q.n,3));g.setAttribute('color',new T.Float32BufferAttribute(q.c,3));
+  const M=neon=='1'?T.MeshBasicMaterial:T.MeshLambertMaterial,o=new T.Mesh(g,new M({vertexColors:true,side:T.DoubleSide,transparent:t>0,opacity:1-t,depthWrite:!(t>0)}));o.userData.l=l;G.add(o)}return G};
+const map=build(D.map);S.add(map);
+const beam=new T.Group(),bm=new T.MeshBasicMaterial({color:0xffe9b8,transparent:true,opacity:.16,depthWrite:false,side:T.DoubleSide});for(const s of[1,-1])beam.add(new T.Mesh(new T.CylinderGeometry(s>0?7:1,s>0?1:7,150,20,1,true).rotateZ(Math.PI/2).translate(s*77,0,0),bm));beam.position.set(-46,52.4,0);S.add(beam);
+const lamps=D.map.filter(p=>/^(Bulb|TowerBulb|ShedBulb|Fire)/.test(p[0])&&!/[13]$/.test(p[0])||/^Post[123]$/.test(p[0])).slice(0,8).map(p=>{const l=new T.PointLight(0xffc478,1.3,34,1.6);l.position.set(p[8],p[9],p[10]);map.add(l);return l});
+const places=[['Toda la isla','Arrastra para girar. Pellizca o usa la rueda para acercarte.',[0,6,20],[95,62,150]],['Casa sin tejado','Salón, dormitorio y sala de radio. El perro duerme en la cama redonda.',[0,2,0],[4,52,34],1],['Muelle','Aquí empieza la partida.',[0,5,116],0,0,[-3,6,60]],['Salón','Estufa, gramófono, despensa y cuencos.',[-2,7,12],0,0,[-14,4,-10]],['Dormitorio','Cuatro literas, una por jugador.',[7,7,-3],0,0,[20,4,-11]],['Sala de radio','Los tres botones responden al Telegrafista de Papel.',[14,7,13],0,0,[14,4,0]],['Torre','Al pie de la escalera se da cuerda al faro.',[-36,6,3],0,0,[-47,5,2]],['Sala de la lámpara','Desde aquí se ciega al Apagador.',[-38,54,-5],0,0,[-46,51,2]],['Campana de niebla','Espanta a las gaviotas. Guarda relación con el final secreto.',[30,7,52],0,0,[8,8,12]]];
+let night=false,view='Lugares',pick=0,model=null,tgt=V([0,6,20]),yaw=0,pit=0,dist=160,fp=false,spin=false;
+const sky=()=>{const inside=view!='Lugares',c=new T.Color(night?'#0f2c33':inside?'#2b6f73':'#a9cfcb');S.background=c;S.fog=inside?null:new T.Fog(c.clone().convertSRGBToLinear(),night?90:230,night?420:760);hemi.intensity=night?.42:.95;hemi.color.set(night?'#7fa9bd':'#eef4f4');hemi.groundColor.set(night?'#16242a':'#857d66');sun.intensity=night?.22:.85;sun.color.set(night?'#9fc4dd':'#ffe6bf');lamps.forEach(l=>l.visible=night);beam.visible=night&&!inside;$('luz').textContent=night?'Ver de día':'Ver de noche'};
+const roof=h=>map.children.forEach(o=>{if(o.userData.l=='techo')o.visible=!h});
+const orbit=(t,p)=>{fp=false;tgt=V(t);const d=V(p).sub(tgt);dist=d.length();yaw=Math.atan2(d.x,d.z);pit=Math.asin(d.y/dist)};
+const show=()=>{const L=view=='Lugares',list=L?places:view=='Enemigos'?D.foes:D.dogs;map.visible=L;if(model){S.remove(model);model=null}
+ const name=L?places[pick][0]:list[pick].name,text=L?places[pick][1]:view=='Enemigos'?list[pick].text:'Una de las seis razas. El nombre lo eliges tú.';
+ $('info').textContent='';const b=document.createElement('b');b.textContent=name;$('info').append(b,text);
+ if(L){const p=places[pick];spin=pick==0&&!matchMedia('(prefers-reduced-motion:reduce)').matches;roof(p[4]);if(p[3])orbit(p[2],p[3]);else{fp=true;tgt=V(p[2]);const d=V(p[5]).sub(tgt).normalize();yaw=Math.atan2(-d.x,-d.z);pit=-Math.asin(d.y)}}
+ else{model=build(list[pick].parts);S.add(model);const x=new T.Box3().setFromObject(model),c=x.getCenter(new T.Vector3()),s=x.getSize(new T.Vector3()).length();orbit(c.toArray(),[c.x+s*.45,c.y+s*.3,c.z-s*1.15]);spin=!matchMedia('(prefers-reduced-motion:reduce)').matches}
+ $('tabs').querySelectorAll('button').forEach(e=>e.setAttribute('aria-pressed',e.textContent==view));$('items').querySelectorAll('button').forEach((e,i)=>e.setAttribute('aria-pressed',i==pick));sky()};
+const items=()=>{const n=view=='Lugares'?places.map(p=>p[0]):(view=='Enemigos'?D.foes:D.dogs).map(o=>o.name);$('items').textContent='';n.forEach((t,i)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>{pick=i;show()};$('items').append(b)});$('items').scrollLeft=0};
+for(const t of['Lugares','Enemigos','Perros']){const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>{view=t;pick=0;items();show()};$('tabs').append(b)}
+$('luz').onclick=()=>{night=!night;sky()};
+const pts=new Map(),cv=$('c');let gap=0;
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);spin=false;gap=0};
+cv.onpointerup=cv.onpointercancel=e=>{pts.delete(e.pointerId);gap=0};
+const zoom=k=>{if(fp){cam.fov=Math.min(85,Math.max(30,cam.fov*k))}else dist=Math.min(420,Math.max(4,dist*k))};
+cv.onpointermove=e=>{const o=pts.get(e.pointerId);if(!o)return;const dx=e.clientX-o[0],dy=e.clientY-o[1];pts.set(e.pointerId,[e.clientX,e.clientY]);
+ if(pts.size>1){const[a,b]=[...pts.values()],g=Math.hypot(a[0]-b[0],a[1]-b[1]);if(gap)zoom(gap/g);gap=g;return}
+ const s=fp?-1:1;yaw-=dx*.006*s*(fp?-1:1)*(fp?-1:1);pit=Math.min(1.5,Math.max(fp?-1.4:-.1,pit+dy*.005*s))};
+cv.addEventListener('wheel',e=>{e.preventDefault();spin=false;zoom(e.deltaY>0?1.1:.9)},{passive:false});
+let last=0;const loop=t=>{const dt=Math.min(.05,(t-last)/1000);last=t;const w=cv.clientWidth,h=cv.clientHeight,r=R.getPixelRatio();if(cv.width!=Math.floor(w*r)||cv.height!=Math.floor(h*r)){R.setSize(w,h,false)}
+ cam.aspect=w/h;if(!fp)cam.fov=w<h?68:52;cam.updateProjectionMatrix();if(spin)yaw+=dt*.18;beam.rotation.y=t*.0006;
+ const d=new T.Vector3(Math.sin(yaw)*Math.cos(pit),Math.sin(pit),Math.cos(yaw)*Math.cos(pit));if(fp){cam.position.copy(tgt);cam.lookAt(tgt.clone().sub(d))}else{cam.position.copy(tgt).addScaledVector(d,dist*(w<h&&view=='Lugares'?1.35:1));if(view=='Lugares')cam.position.y=Math.max(1,cam.position.y);cam.lookAt(tgt)}
+ R.render(S,cam);requestAnimationFrame(loop)};
+items();show();requestAnimationFrame(loop)}</script></body></html>
