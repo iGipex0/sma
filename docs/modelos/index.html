@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Modelos de Dogwatch</title>
+<meta name="claude:search" content="Galería 3D de los modelos nuevos del juego Dogwatch (Guardia de Perro): 14 enemigos, la casa con el faro y los muebles. Se gira cada modelo con el dedo, se marca como aprobado o por cambiar, se escriben notas y se copia el resumen. Escenario verde mar oscuro con tira de miniaturas.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze:wght@500;700&family=Figtree:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--mar:#17383c;--hondo:#0f282c;--hueso:#f1ead6;--bruma:#a9c6c1;--coral:#e8765a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--hondo);color:var(--hueso);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column;min-height:640px}
+main{flex:1;position:relative;background:var(--mar);min-height:300px}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.rotulo{position:absolute;left:max(16px,2vw);top:12px;right:16px;pointer-events:none}
+h1{font:700 clamp(32px,6vw,52px)/1 Grenze,Georgia,serif;margin:0}
+.rotulo p{margin:6px 0 0;max-width:44ch;color:var(--bruma)}
+#carga{position:absolute;left:16px;bottom:12px;margin:0;color:var(--hueso);font-weight:600}
+.lados{position:absolute;right:16px;bottom:12px;display:flex;gap:8px}
+button{font:600 16px/1 Figtree,system-ui,sans-serif;min-height:44px;padding:0 16px;border:0;border-radius:8px;background:#2a565a;color:var(--hueso);cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--hueso);outline-offset:2px}
+button[aria-pressed=true]{background:var(--hueso);color:var(--hondo)}
+#cambiar[aria-pressed=true]{background:var(--coral);color:#260c05}
+nav{display:flex;gap:8px;padding:12px max(16px,2vw) 0}
+#tira{display:flex;gap:8px;overflow-x:auto;padding:12px max(16px,2vw);scroll-snap-type:x proximity}
+#tira button{flex:none;width:92px;height:112px;padding:0;overflow:hidden;position:relative;scroll-snap-align:center;background:var(--mar)}
+#tira img{width:100%;height:100%;object-fit:cover;display:block}
+#tira [aria-current=true]{box-shadow:inset 0 0 0 3px var(--hueso)}#tira [aria-current=true] img{padding:3px}
+#tira i{position:absolute;right:5px;top:5px;font:600 13px/1 Figtree,sans-serif;padding:4px 6px;border-radius:5px;background:var(--hueso);color:var(--hondo)}#tira i.c{background:var(--coral);color:#260c05}
+form{display:flex;flex-wrap:wrap;gap:8px;padding:0 max(16px,2vw) 16px}
+input{flex:1 1 220px;font:16px Figtree,system-ui,sans-serif;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid #4b7a7c;background:var(--mar);color:var(--hueso)}input::placeholder{color:var(--bruma)}
+@media(max-width:560px){#tira button{width:76px;height:92px}.rotulo p{font-size:15px;line-height:1.35}}
+</style></head><body>
+<main><canvas id="c" aria-label="Modelo en 3D; arrastra para girarlo"></canvas>
+<div class="rotulo"><h1 id="nombre">Modelos de Dogwatch</h1><p id="desc">Arrastra para girar y pellizca para acercar.</p></div>
+<p id="carga" role="status"></p>
+<div class="lados"><button id="ant" type="button" aria-label="Modelo anterior">←</button><button id="sig" type="button" aria-label="Modelo siguiente">→</button></div></main>
+<nav id="grupos" aria-label="Grupos"></nav><div id="tira"></div>
+<form id="f"><button id="gusta" type="button" aria-pressed="false">Me gusta</button><button id="cambiar" type="button" aria-pressed="false">Cambiar</button><input id="nota" autocomplete="off" aria-label="Qué cambiarías" placeholder="Qué cambiarías de este modelo"><button id="copiar" type="button">Copiar mi revisión</button></form>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script>{
+self.createImageBitmap=undefined; // el cargador usa <img>, que sí funciona aquí
+const $=i=>document.getElementById(i),PARTES=/*PARTES*/{"muros": [], "tejado": [], "torre": [], "linterna": []};
+const G={Enemigos:[['salitre','Doña Salitre','Una mujer hecha de costras de sal que gotea al andar.'],['buzo','El Buzo Hueco','Un traje de buzo sin nadie dentro.'],['contramaestre','El Contramaestre sin Rostro','Abrigo, gorra y silbato; dentro no hay cara.'],['gaviotas','Las Gaviotas Ciegas','Percebes donde iban los ojos. Atacan en bandada.'],['percebe','La Costra','Una masa de percebes que se abre y te mira.'],['red','La Red Viva','Cae del techo con algo oscuro atrapado dentro.'],['papel','El Telegrafista de Papel','Papel plegado, envuelto en cinta de morse.'],['luz','La Luz Ajena','Lleva su propio farol para que lo sigas.'],['ancla','El Arrastrado','Un ahogado encadenado a su ancla.'],['corcho','Corchito','Un muñeco de corcho con un ojo de botón.'],['ladrido','El Otro Ladrido','Intenta parecerse a tu perro. Casi lo consigue.'],['coro','El Coro Hundido','Tres voces con mantos de algas.'],['cuerda','Nudo Corredizo','Una soga que se mueve sola.'],['apagador','El Apagador','Lleva un apagavelas por cabeza y busca tus luces.']],
+'Casa y faro':[['conjunto','La casa y el faro','Todo montado con las medidas del mapa del juego.'],['puerta','Puerta principal','Con ojo de buey y gatera para el perro.'],['lente','Lámpara del faro','Lente de anillos de cristal sobre latón.'],['mecanismo','Mecanismo de la lámpara','La manivela que hay que girar cada noche.'],['farola','Farola','Para el camino del embarcadero.']],
+Objetos:[['cama_perro','Cama del perro','Cesta de mimbre con manta, hueso y peluche.'],['cuencos','Cuencos','Comida y agua.'],['baul','Baúl de juguetes','Pelota, hueso y cuerda.'],['estufa','Estufa','Hierro, latón y una tetera encima.'],['gramofono','Gramófono','Calma al perro.'],['sofa','Sofá','Con cojín y manta.'],['litera','Litera','Colchas, almohadas y banderines.'],['despensa','Despensa','Conservas, botellas y sacos.'],['radio','Radio','Con micrófono y llave de morse.'],['generador','Generador','Motor, depósito y volante.'],['campana','Campana de niebla','Bajo su tejadillo de pizarra.'],['bomba','Bomba de agua','Con barreño de madera.'],['barca','Barca','Con remos y farol.'],['caja_muelle','Caja del muelle','Tablas, soga y la marca de la huella.'],['ancla_vieja','Ancla vieja','Oxidada y cubierta de percebes.']]};
+const T=Object.entries(G).flatMap(([g,l])=>l.map(([id,n,d])=>({id,n,d,g})));
+let M={};try{M=JSON.parse(localStorage.getItem('dogwatch-revision'))||{}}catch{}
+const guarda=()=>{try{localStorage.setItem('dogwatch-revision',JSON.stringify(M))}catch{}};
+let k=0,turno=0;
+const c=$('c'),R=new THREE.WebGLRenderer({canvas:c,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.outputEncoding=THREE.sRGBEncoding;
+const S=new THREE.Scene();S.background=new THREE.Color('#17383c');
+const cam=new THREE.PerspectiveCamera(34,1,.1,2000),O=new THREE.OrbitControls(cam,c);O.enableDamping=true;O.autoRotate=!matchMedia('(prefers-reduced-motion: reduce)').matches;O.autoRotateSpeed=1.1;O.addEventListener('start',()=>O.autoRotate=false);
+S.add(new THREE.HemisphereLight('#cfe9ea','#2b4a45',.42));
+for(const[x,y,z,col,i]of[[-5,7,8,'#ffe6c4',.72],[7,3,3,'#a7dce0',.2],[3,6,-8,'#9fe0ea',.5]]){const l=new THREE.DirectionalLight(col,i);l.position.set(x,y,z);cam.add(l)}S.add(cam);
+const suelo=new THREE.Mesh(new THREE.CylinderGeometry(1,1.03,.09,72),new THREE.MeshStandardMaterial({color:'#33605d',roughness:1}));S.add(suelo);
+let actual=null;const cache=new Map();
+async function baja(url,av){const r=await fetch(url);if(!r.ok)throw Error(r.status);const l=r.body.getReader(),p=[];for(;;){const{done,value}=await l.read();if(done)break;p.push(value);av(value.length)}return new Blob(p).arrayBuffer()}
+const lee=b=>new Promise((s,n)=>new THREE.GLTFLoader().parse(b,'',g=>s(g.scene),n));
+async function carga(id,av){
+ if(cache.has(id))return cache.get(id);
+ const g=new THREE.Group(),L=id==='conjunto'?['muros','tejado','torre','linterna','puerta','lente'].flatMap(n=>(PARTES[n]||[n]).map(a=>[n,a])):[[id,id]];
+ await Promise.all(L.map(async([n,a])=>{const o=await lee(await baja(a+'.glb',av));
+  o.traverse(m=>{if(m.isMesh){m.material.metalness=0;m.material.side=THREE.DoubleSide;if(m.name.includes('_Luz')||m.material.emissive.getHex())m.material=new THREE.MeshBasicMaterial({color:m.material.color.clone().lerp(new THREE.Color('#fff'),.25)})}});
+  if(id==='conjunto'){if(n==='torre'||n==='linterna')o.position.x=-46;if(n==='lente')o.position.set(-46,48.4,0),o.rotation.y=Math.PI;if(n==='puerta')o.position.set(-9.5,.6,16),o.rotation.y=Math.PI}
+  else if(n!=='conjunto')o.rotation.y=Math.PI;g.add(o)}));
+ cache.set(id,g);if(cache.size>8)cache.delete(cache.keys().next().value);return g}
+function encuadra(){if(!actual)return;const b=new THREE.Box3().setFromObject(actual),s=b.getSize(new THREE.Vector3()),m=b.getCenter(new THREE.Vector3()),t=Math.tan(cam.fov*Math.PI/360),a=Math.hypot(s.x,s.z)*.9,d=Math.max(s.y/2/t*1.3,a/2/t/cam.aspect*1.05)+a*.25;
+ const r=Math.max(s.x,s.z)*.58;suelo.scale.set(r,r,r);suelo.position.set(m.x,b.min.y-r*.045-.01,m.z);O.target.copy(m);O.target.y+=s.y*.1;cam.position.set(m.x-d*.45,m.y+d*.24,m.z+d*.86);cam.near=d/60;cam.far=d*12;cam.updateProjectionMatrix();O.minDistance=d*.2;O.maxDistance=d*2.4;O.update()}
+async function ver(i){k=(i+T.length)%T.length;const x=T[k],t=++turno;$('nombre').textContent=x.n;$('desc').textContent=x.d;pinta();if(actual)S.remove(actual);actual=null;suelo.visible=false;let n=0;$('carga').textContent='Cargando…';
+ try{const g=await carga(x.id,v=>{n+=v;if(t===turno)$('carga').textContent=`Cargando ${(n/1e6).toFixed(1).replace('.',',')} MB`});if(t!==turno)return;actual=g;S.add(g);suelo.visible=true;$('carga').textContent='';encuadra()}catch(e){if(t===turno)$('carga').textContent='No se pudo cargar. Toca la miniatura para reintentar.';console.error(e)}}
+const marca=v=>v==='g'?'<i>Bien</i>':v==='c'?'<i class="c">Cambiar</i>':'';
+function pinta(){const x=T[k],m=M[x.id]||{};
+ $('grupos').innerHTML=Object.keys(G).map(g=>`<button type="button" aria-pressed="${g===x.g}">${g}</button>`).join('');[...$('grupos').children].forEach((b,i)=>b.onclick=()=>ver(T.findIndex(y=>y.g===Object.keys(G)[i])));
+ const l=T.filter(y=>y.g===x.g),p=$('tira').scrollLeft;$('tira').innerHTML=l.map(y=>`<button type="button" aria-label="${y.n}" aria-current="${y===x}"><img src="${y.id}.jpg" alt="">${marca(M[y.id]?.v)}</button>`).join('');$('tira').scrollLeft=p;
+ [...$('tira').children].forEach((b,i)=>{b.onclick=()=>ver(T.indexOf(l[i]));if(l[i]===x){const a=b.offsetLeft-$('tira').offsetLeft;$('tira').scrollLeft=a-$('tira').clientWidth/2+46}});
+ $('gusta').setAttribute('aria-pressed',m.v==='g');$('cambiar').setAttribute('aria-pressed',m.v==='c');$('nota').value=m.t||''}
+const pon=v=>{const m=M[T[k].id]||={};m.v=m.v===v?'':v;guarda();pinta()};
+$('gusta').onclick=()=>pon('g');$('cambiar').onclick=()=>{pon('c');$('nota').focus()};$('nota').oninput=e=>{(M[T[k].id]||={}).t=e.target.value;guarda()};$('f').onsubmit=e=>e.preventDefault();
+$('ant').onclick=()=>ver(k-1);$('sig').onclick=()=>ver(k+1);addEventListener('keydown',e=>{if(e.target.id==='nota')return;if(e.key==='ArrowRight')ver(k+1);if(e.key==='ArrowLeft')ver(k-1)});
+$('copiar').onclick=async()=>{const s=T.filter(x=>M[x.id]?.v||M[x.id]?.t).map(x=>`${x.n}: ${M[x.id].v==='g'?'me gusta':M[x.id].v==='c'?'cambiar':'nota'}${M[x.id].t?' ('+M[x.id].t+')':''}`).join('\n')||'Todavía no he marcado ningún modelo.';try{await navigator.clipboard.writeText('Mi revisión de los modelos de Dogwatch:\n'+s);$('copiar').textContent='Copiado: pégalo en el chat'}catch{$('copiar').textContent='No se pudo copiar'}setTimeout(()=>$('copiar').textContent='Copiar mi revisión',2500)};
+const mide=new ResizeObserver(()=>{const w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();encuadra()});mide.observe(c);
+(function cuadro(){requestAnimationFrame(cuadro);O.update();R.render(S,cam)})();
+window.ver=ver;ver(0);
+}</script></body></html>
