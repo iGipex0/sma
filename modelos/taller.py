@@ -91,7 +91,7 @@ def tubo(pts, r, m, lados=10, n=None, tapa=True, plano=1., nombre='p'):
     if tapa: F += [tuple(range(lados))[::-1], tuple(range((K - 1) * lados, K * lados))]
     return malla(V, F, m, nombre=nombre)
 
-def torno(perfil, m, lados=32, fn=None, suave=True, cerrado=False):
+def torno(perfil, m, lados=32, fn=None, suave=True, cerrado=False, tapas=True):
     """Revolucion alrededor de Z. perfil: [(radio, z)]. fn(angulo, z, r) -> (r, z) deforma."""
     V = []; K = len(perfil)
     if K == 2 and perfil[1][0] <= .001 and abs(perfil[0][1] - perfil[1][1]) < .06:  # disco plano de una sola cara, mirando a +Z
@@ -103,10 +103,17 @@ def torno(perfil, m, lados=32, fn=None, suave=True, cerrado=False):
             a = TAU * j / lados; q, h = fn(a, z, r) if fn else (r, z); V.append((q * math.cos(a), q * math.sin(a), h))
     F = [(i * lados + j, i * lados + (j + 1) % lados, (i + 1) * lados + (j + 1) % lados, (i + 1) * lados + j) for i in range(K - 1 + cerrado) for j in range(lados)]
     F = [tuple(x % (K * lados) for x in f) for f in F]
-    if not cerrado:
+    if not cerrado and tapas:
         if perfil[0][0] > .001: F.append(tuple(range(lados))[::-1])
         if perfil[-1][0] > .001: F.append(tuple(range((K - 1) * lados, K * lados)))
-    return malla(V, F, m, suave)
+    o = malla(V, F, m, suave)
+    if not tapas and sum((p.normal.x * p.center.x + p.normal.y * p.center.y) * p.area for p in o.data.polygons) < 0: o.data.flip_normals()
+    return o
+
+def abrir(o, ancho, alto):
+    """Quita las caras de una pared curva alrededor de +X (la entrada a la torre)."""
+    b = bmesh.new(); b.from_mesh(o.data); q = [f for f in b.faces if abs(math.atan2(f.calc_center_median().y, f.calc_center_median().x)) < ancho and f.calc_center_median().z < alto]
+    bmesh.ops.delete(b, geom=q, context='FACES'); b.to_mesh(o.data); b.free(); return len(q)
 
 def esfera(loc, r, m, seg=20, rot=(0, 0, 0)):
     k = seg // 2; o = torno([(max(.0005, math.sin(math.pi * i / k)), -math.cos(math.pi * i / k)) for i in range(k + 1)], m, seg)
@@ -170,7 +177,7 @@ def terminar(nombre, carpeta, textura=1024, caras=18000, girar=True):
         if not lista: continue
         o = unir(lista); o.name = nom; n = sum(len(p.vertices) - 2 for p in o.data.polygons)
         if n > caras: modif(o, 'DECIMATE', ratio=caras / n)
-        sal.append(o)
+        o.data.name = nom; sal.append(o)
     o = sal[0]; bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active = o
     bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=1.15, island_margin=.004); bpy.ops.object.mode_set(mode='OBJECT')
     im = bpy.data.images.new(nombre, textura, textura)

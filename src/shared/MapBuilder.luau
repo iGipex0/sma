@@ -350,7 +350,7 @@ function MapBuilder.build(parent: Instance): any
 	end
 
 	-- PAGINAS DEL DIARIO: invisibles hasta que toca su dia
-	for i, p in { { 2.4, 1.75, 11.5 }, { 7.4, 9, -14 }, { 40.8, 0.8, 1 }, { 60, 0.15, 39 }, { -14, 2.95, 2.9 }, { -52, 48.75, 4 }, { -4.4, 0.5, 131 } } do
+	for i, p in { { 2.4, 1.75, 11.5 }, { 7.4, 9, -14 }, { 40.8, 0.8, 1 }, { 60, 0.15, 39 }, { -10, 3.02, 2.9 }, { -52, 48.75, 4 }, { -4.4, 0.5, 131 } } do
 		station("Page" .. i, V(1.1, 0.1, 1.5), CF(p[1], p[2], p[3]) * CFrame.Angles(0, i, 0), C.cream, M.SmoothPlastic, { Transparency = 1, CanCollide = false })
 	end
 	part(props, "PageBox", V(2, 1.1, 2), CF(2.4, 1.15, 11.5), C.darkwood, M.Wood)

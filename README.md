@@ -12,6 +12,18 @@ Studio solo funciona en ordenador (Windows o Mac).
 4. En la configuración de la experiencia, pon **4 jugadores** como máximo por servidor.
 5. Activa el acceso de Studio a los servicios de API (**Security**) si quieres probar el guardado desde Studio.
 
+## Poner los modelos 3D
+
+Sin este paso el juego funciona, pero con las figuras de bloques.
+
+1. Descomprime `Modelos_Dogwatch.zip` (son los 43 archivos `.glb` de `docs/modelos/`).
+2. En Studio, abre **File > Import 3D** y selecciona los 43 archivos a la vez.
+3. Deja la unidad en **Studs** y pulsa **Import**. Aparecerán amontonados: es normal, no hay que colocarlos.
+4. Pulsa **Play**. El juego los reconoce por su nombre, pone cada uno en su sitio y oculta los bloques que sustituye.
+5. Guarda el archivo para conservarlos.
+
+No cambies el nombre de las mallas. El sitio de cada mueble está en `src/server/Decor.luau`. Para rehacer un modelo: `modelos/enemigos.py` o `modelos/casa.py` (Blender como módulo de Python) y después `modelos/ficha.py`.
+
 ## Lo que falta poner a mano
 
 Todo se rellena en `ReplicatedStorage > Shared > Config`.

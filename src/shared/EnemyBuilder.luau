@@ -69,8 +69,20 @@ local S: { [string]: { any } } = {
 }
 EnemyBuilder.Specs = S
 
+-- Mallas de Blender (modulo Models). Si no estan importadas se usan los bloques de arriba.
+EnemyBuilder.Models = nil :: any
+local SCALE: { [string]: number } = { gaviotas = 0.75, corcho = 0.7, percebe = 0.9 }
+
+function EnemyBuilder.detailed(id: string): boolean
+	return EnemyBuilder.Models ~= nil and EnemyBuilder.Models.has(id)
+end
+function EnemyBuilder.can(id: string): boolean
+	return S[id] ~= nil or EnemyBuilder.detailed(id)
+end
+
 function EnemyBuilder.build(id: string): any
-	local spec = assert(S[id], "Enemigo sin aspecto: " .. id)
+	local detailed = EnemyBuilder.detailed(id)
+	local spec = if detailed then {} else assert(S[id], "Enemigo sin aspecto: " .. id)
 	local model: any = Instance.new("Model")
 	model.Name = "Enemy_" .. id
 	local root: any = Instance.new("Part")
@@ -84,6 +96,9 @@ function EnemyBuilder.build(id: string): any
 	root.CanTouch = false
 	root.Parent = model
 	model.PrimaryPart = root
+	if detailed then
+		EnemyBuilder.Models.place(id, CFrame.new(), Vector3.one * (SCALE[id] or 1), model)
+	end
 	for i, s in spec do
 		local p: any = Instance.new("Part")
 		p.Name = "P" .. i
@@ -106,7 +121,7 @@ function EnemyBuilder.build(id: string): any
 		l.Color = if id == "apagador" then RGB(255, 170, 70) else cold
 		l.Range = if id == "luz" then 26 else 10
 		l.Brightness = if id == "luz" then 2.4 else 0.8
-		l.Parent = model:FindFirstChild("P1")
+		l.Parent = model:FindFirstChild("P1") or model:FindFirstChild(id .. "_Luz") or model:FindFirstChild(id) or root
 	end
 	return model
 end

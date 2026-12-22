@@ -2,12 +2,14 @@
 -- Ejecuta el servidor y el cliente reales y juega partidas completas con bots.
 local process = require("@lune/process")
 local mode = process.args[1]
+local withModels = mode and string.find(mode, "+modelos", 1, true) ~= nil
+if withModels then mode = string.gsub(mode, "%+modelos$", "") end
 
 if not mode then
 	-- Cada prueba es independiente: se lanzan todas a la vez
 	local task = require("@lune/task")
 	local failed, pending = 0, 0
-	for _, m in { "secreto", "bueno", "malo", "cuatro", "enemigos", "azar", "datos" } do
+	for _, m in { "secreto", "bueno", "malo", "cuatro", "enemigos", "azar", "datos", "bueno+modelos", "malo+modelos", "enemigos+modelos" } do
 		pending += 1
 		task.spawn(function()
 			local r = process.exec("lune", { "run", "herramientas/probar.luau", m })
@@ -35,6 +37,20 @@ if mode == "datos" then Mock.failLoads = true end
 local S = Mock.services
 Mock.folder("Shared", "src/shared", S.ReplicatedStorage)
 local server = Mock.folder("Server", "src/server", S.ServerScriptService)
+if withModels then
+	-- Imita lo que deja el importador de Studio: un modelo por archivo, con sus mallas dentro y otra escala
+	for id, names in Mock.require(S.ReplicatedStorage.Shared.Models).Groups do
+		local file = Mock.Instance.new("Model")
+		file.Name = id
+		for i, name in names do
+			local p = Mock.Instance.new("MeshPart")
+			p.Name = if i == 1 then name .. "_Node" else name
+			p.Size = V3.new(3, 3, 3)
+			p.Parent = file
+		end
+		file.Parent = S.Workspace
+	end
+end
 
 if mode == "azar" then
 	local Schedule = Mock.require(S.ReplicatedStorage.Shared.Schedule)
@@ -176,6 +192,17 @@ if mode == "enemigos" then
 end
 
 Mock.task.spawn(Mock.run(server.Main))
+if withModels then
+	local map = S.Workspace.Map
+	local pieces = 0
+	for _, d in map:GetDescendants() do if data[d].class == "MeshPart" then pieces += 1 end end
+	assert(pieces > 45, "faltan mallas en el mapa")
+	assert(map.Stations.Stove.Transparency == 1 and map.Stations.Stove.CanCollide ~= false, "el bloque debe quedar como colision")
+	for _, item in Mock.require(server.Decor).Plan do
+		for folder, list in item.hide do for _, n in list do assert(map[folder]:FindFirstChild(n), `no existe {folder}.{n}`) end end
+	end
+	print(`[modelos] {pieces} mallas colocadas en el mapa`)
+end
 state = S.ReplicatedStorage.State
 local client = Mock.folder("Client", "src/client", players[1])
 Mock.task.spawn(Mock.run(client.Main))

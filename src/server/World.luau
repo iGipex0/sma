@@ -3,6 +3,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Players = game:GetService("Players")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local MapBuilder = require(Shared.MapBuilder)
+local EnemyBuilder = require(Shared.EnemyBuilder)
+local Models = require(Shared.Models)
 
 local World = {}
 
@@ -20,6 +22,8 @@ World.FromClient = make("RemoteEvent", "FromClient")
 
 World.Map = (workspace:FindFirstChild("Map") or MapBuilder.build(workspace)) :: any
 World.Rng = Random.new()
+require(script.Parent.Decor).apply(World.Map)
+EnemyBuilder.Models = Models
 
 function World.rng(n: number): number
 	return World.Rng:NextInteger(1, n)

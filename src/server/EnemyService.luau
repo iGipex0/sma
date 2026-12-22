@@ -293,7 +293,8 @@ function Behaviors.red(v, time)
 	if not v:wait(math.max(6, time)) then
 		return false
 	end
-	v:walk(m, Vector3.new(c.X, 2.4, c.Z), 0.4)
+	-- la malla de Blender cuelga mas que la de bloques
+	v:walk(m, Vector3.new(c.X, if EnemyBuilder.detailed("red") then 5.4 else 2.4, c.Z), 0.4)
 	local caught = false
 	local hit: { [Player]: boolean } = {} -- como mucho un golpe por jugador
 	v:untilDone(7, function() return false end, function()
@@ -492,13 +493,18 @@ function Behaviors.ladrido(v, time)
 	local ok = v:untilDone(time, function() return answer == "real" end)
 	if not ok and v:alive() then
 		Dog.addCalm(-20)
+		if EnemyBuilder.detailed("ladrido") then -- enseña su verdadera forma antes de irse
+			v:model(CFrame.lookAt(World.spot("Fake" .. (real % 3 + 1)), World.spot("Inside")))
+			v:wait(1.6)
+		end
 	end
 	return ok
 end
 
 function Behaviors.coro(v, time)
-	for i = 1, 3 do
-		local p = World.spot("Choir" .. i)
+	-- el modelo de Blender ya trae a las tres cantantes juntas
+	for i = if EnemyBuilder.detailed("coro") then 3 else 1, 3 do
+		local p = World.spot(if EnemyBuilder.detailed("coro") then "Choir2" else "Choir" .. i)
 		v:model(CFrame.lookAt(p, Vector3.new(0, p.Y, 0)))
 	end
 	World.sound("choir", World.spot("Choir2"))

@@ -176,11 +176,11 @@ def baul():
 
 def lente():
     """Lampara del faro: lente de anillos de cristal sobre maquinaria de laton."""
-    m = M(); vi = mat('#d5efe6', '#8fc9c4', 1.2, .05, .0, ao=.5); torno([(2.4, 0), (2.5, .15), (2.2, .4), (1.5, .6), (1.3, 1.2), (1.5, 1.6), (2.3, 1.8), (2.4, 2), (2.2, 2.1)], m.lat, 48)
+    m = M(); vi = mat('#cfeae2', brillo=1.6); torno([(2.4, 0), (2.5, .15), (2.2, .4), (1.5, .6), (1.3, 1.2), (1.5, 1.6), (2.3, 1.8), (2.4, 2), (2.2, 2.1)], m.lat, 48)
     [esfera((math.cos(TAU * k / 16) * 2.38, math.sin(TAU * k / 16) * 2.38, .1), .11, m.hie, 8) for k in range(16)]
     P = []
     for k in range(13): z = 2.2 + k * .33; c = abs(k - 6); r = 1.95 - .012 * c * c; P += [(r - .22, z), (r + (.2 if c > 1 else .28), z + (.06 if k > 6 else .26 if k < 6 else .16)), (r - .16, z + .32)]
-    torno(P + [(1.2, 6.52), (1.2, 2.2)], vi, 40, cerrado=True); torno([(.75, 2.4), (1, 3), (1, 5.6), (.7, 6.3)], mat('#ffe9a8', brillo=5), 24)
+    torno(P + [(1.2, 6.52), (1.2, 2.2)], vi, 40, cerrado=True); torno([(.75, 2.4), (1, 3), (1, 5.6), (.7, 6.3)], vi, 24)
     for k in range(8): a = TAU * (k + .5) / 8; x, y = math.cos(a), math.sin(a); tubo([(x * 2.2, y * 2.2, 2), (x * 2.28, y * 2.28, 4.3), (x * 2.15, y * 2.15, 6.6)], .1, m.lat, 7, 12)
     torno([(2.3, 6.5), (2.4, 6.6), (2.3, 6.8), (1.4, 7.2), (.5, 7.5), (.4, 7.9), (.6, 8), (.3, 8.3), (.001, 8.35)], m.lat, 48)
     for s in (-1, 1): torno([(1.5, 0), (1.65, .06), (1.5, .12), (1.38, .06)], m.lat, 40, cerrado=True); mover(PIEZAS[-1], (0, s * 1.98 + .06, 4.3), (90, 0, 0)); [torno([(q, 0), (q + .12, .12), (q + .16, 0)], vi, 36) and mover(PIEZAS[-1], (0, s * 2.05, 4.3), (-90 * s, 0, 0)) for q in (.25, .55, .85, 1.12)]; esfera((0, s * 2.08, 4.3), (.3, .16, .3), vi, 16)
@@ -198,8 +198,8 @@ def farola():
     tubo([(0, 0, 7.2), (0, 0, 8.6), (0, -.7, 9.2), (0, -1.5, 9), (0, -1.6, 8.5)], .1, m.hie, 8, 30); tubo([(0, 0, 7.7), (0, -.5, 8.2), (0, -.9, 8.05), (0, -.75, 7.7), (0, -.5, 7.85)], .05, m.hie, 6, 24)
     i = len(PIEZAS); torno([(.2, .9), (.75, .55), (.78, .48), (.5, .5)], m.ver, 24); torno([(.4, .48), (.48, .1), (.42, -.3), (.001, -.42)], m.ambar, 20); [tubo([(math.cos(a) * .52, math.sin(a) * .52, .5), (math.cos(a) * .58, math.sin(a) * .58, .05), (math.cos(a) * .3, math.sin(a) * .3, -.5)], .035, m.hie, 5, 10) for a in np.linspace(0, TAU, 7)[:-1]]; torno([(.56, .05), (.6, .08), (.56, .11)], m.hie, 24); esfera((0, 0, -.52), .1, m.lat, 8); grupo(i, (0, -1.6, 7.7))
 
-def ventana(x, y, z, rot, m, w=5, h=4.2, contra=True):
-    i = len(PIEZAS); caja((0, 0, -h / 2 - .2), (w + 1.2, 1.7, .4), m.pieb, bisel=.1); [caja((s * (w / 2 + .05), 0, 0), (.42, 1.25, h + .2), m.oscz, bisel=.06) for s in (-1, 1)]; caja((0, 0, h / 2 + .12), (w + .9, 1.3, .5), m.osc, bisel=.08); caja((0, -.1, 0), (.2, .25, h), m.oscz); caja((0, -.1, .35), (w, .25, .2), m.osc); caja((0, .05, 0), (w, .08, h), m.vid, bisel=0)
+def ventana(x, y, z, rot, m, w=5, h=4.2, contra=True, vidrio=True):
+    i = len(PIEZAS); caja((0, 0, -h / 2 - .2), (w + 1.2, 1.7, .4), m.pieb, bisel=.1); [caja((s * (w / 2 + .05), 0, 0), (.42, 1.25, h + .2), m.oscz, bisel=.06) for s in (-1, 1)]; caja((0, 0, h / 2 + .12), (w + .9, 1.3, .5), m.osc, bisel=.08); caja((0, -.1, 0), (.2, .25, h), m.oscz); caja((0, -.1, .35), (w, .25, .2), m.osc); vidrio and caja((0, .05, 0), (w, .08, h), m.vid, bisel=0)
     for k in range(7): a0 = math.radians(28 + k * 18); i2 = len(PIEZAS); caja((0, 0, 0), (.95, 1.35, .8), m.pieb, bisel=.1); grupo(i2, ((k - 3) * .92, 0, h / 2 + .78 + .28 * math.cos((k - 3) / 3 * 1.3)), (0, (k - 3) * 5, 0))
     if contra:
         for s in (-1, 1): i2 = len(PIEZAS); tablas(2.3, h, m.verz, 4, .14); [caja((0, -.12, q), (2.2, .1, .35), m.ver, bisel=.03) for q in (-1.3, 1.3)]; [caja((-s * .7, -.2, q), (1.0, .06, .14), m.hie, bisel=.02) for q in (-1.3, 1.3)]; grupo(i2, (s * (w / 2 + 1.45), -.68, 0), (0, 0, s * 5))
@@ -237,7 +237,7 @@ def muros():
                 y += w
     for sx in (-1, 1):
         for sy in (-1, 1): [piedra(sx * 24.2, sy * 16.2, 2.6 + k * 1.05, 2.2 if k % 2 else 1.4, 1.4 if k % 2 else 2.2, 1) for k in range(10)]
-    for x, y, r in ((-17.5, -16, 0), (12.5, -16, 0), (-15.5, 16, 180), (12.5, 16, 180), (24, 6.5, 90)): ventana(x, y, 6.3, r, m)
+    for x, y, r in ((-17.5, -16, 0), (12.5, -16, 0), (-15.5, 16, 180), (12.5, 16, 180), (24, 6.5, 90)): ventana(x, y, 6.3, r, m, vidrio=False)  # el cristal lo pone el juego
     # portada
     for s in (-1, 1): [piedra(-9.5 + s * 3.05, -16.4, 1.1 + k * 1.0, .95 if k % 2 else 1.3, 1.2, .95) for k in range(8)]
     for k in range(9): a = math.radians(10 + k * 20); i = len(PIEZAS); caja((0, 0, 0), (1.05, 1.3, 1.1), m.pieb if k != 4 else m.pie, bisel=.12); grupo(i, (-9.5 - math.cos(a) * 3.1, -16.4, 8.85 + math.sin(a) * 1.15), (0, -(90 - math.degrees(a)) * .5, 0))
@@ -248,7 +248,7 @@ def muros():
     ye = mat('#4f7d45', '#294a2c', 3, .9)  # hiedra
     for b0 in range(5):
         P = [(20 + R(-1, 1), -16.75, .5)]; [P.append((P[-1][0] + R(-1.1, .9), -16.75, P[-1][2] + R(1, 1.9))) for _ in range(6)]; tubo(P, [.1, .03], m.oscz, 5, 30)
-        for q in curva(P, 46): d = Vector((R(-.7, .7), R(-.3, -.05), R(-.4, .4))); s = R(.22, .42); malla([(-s, 0, 0), (0, -.08, -s), (s, 0, 0), (0, -.08, s * 1.3)], [(0, 1, 2, 3)], ye, False); mover(PIEZAS[-1], Vector(q) + d, (R(-30, 30), R(0, 180), R(-30, 30)))
+        for q in curva(P, 46): d = Vector((R(-.7, .7), R(-.3, -.05), R(-.4, .4))); s = R(.22, .42); malla([(-s, 0, 0), (0, -.08, -s), (s, 0, 0), (0, -.08, s * 1.3)], [(0, 1, 2, 3)], ye, False); modif(PIEZAS[-1], 'SOLIDIFY', thickness=.05); mover(PIEZAS[-1], Vector(q) + d, (R(-30, 30), R(0, 180), R(-30, 30)))
 
 def puerta():
     m = M(); i = len(PIEZAS); tablas(4.9, 8.2, m.verz, 6, .3); grupo(i, (0, 0, 4.15)); [caja((-.1, -.2, z), (4.4, .1, .42), m.hie, bisel=.03) for z in (1.6, 6.7)]; [esfera((x, -.26, z), .08, m.hie, 8) for z in (1.6, 6.7) for x in (-1.9, -.9, .1, 1.1, 1.9)]
@@ -275,13 +275,13 @@ def torre():
     m = M(); H = 48; te = mat('#2f8583', '#1b5557', .8, .9, bump=.6)
     for k in range(6):
         z = .6 + k * 8; r = lambda q: 12.35 + 1.5 * math.exp(-q / 3.2)
-        torno([(r(z), z)] + [(r(z + d), z + d) for d in (1.5, 3, 5, 6.5)] + [(r(z + 8), z + 8)], m.cal if k % 2 == 0 else te, 64); torno([(r(z + 8) - .1, z + 7.8), (r(z + 8) + .22, z + 7.9), (r(z + 8) + .22, z + 8.15), (r(z + 8) - .1, z + 8.25)], m.pieb, 64)
+        torno([(r(z), z)] + [(r(z + d), z + d) for d in (1.5, 3, 5, 6.5)] + [(r(z + 8), z + 8)], m.cal if k % 2 == 0 else te, 64, tapas=False); k == 0 and abrir(PIEZAS[-1], .2, 8.7); torno([(r(z + 8) - .1, z + 7.8), (r(z + 8) + .22, z + 7.9), (r(z + 8) + .22, z + 8.15), (r(z + 8) - .1, z + 8.25)], m.pieb, 64, tapas=False)
     for f in range(3):
-        n = 34 - f; [ (lambda i, a: (caja((0, 0, 0), (2.3, .9, 1.02), random.choice((m.pie, m.pieb)), bisel=.14, seg=1), grupo(i, (math.sin(a) * (14.0 - f * .42), -math.cos(a) * (14.0 - f * .42), .6 + f * 1.04), (0, 0, math.degrees(a)))))(len(PIEZAS), TAU * (k + f * .5) / n) for k in range(n)]
+        n = 34 - f; [ (lambda i, a: (caja((0, 0, 0), (2.3, .9, 1.02), random.choice((m.pie, m.pieb)), bisel=.14, seg=1), grupo(i, (math.sin(a) * (14.0 - f * .42), -math.cos(a) * (14.0 - f * .42), .6 + f * 1.04), (0, 0, math.degrees(a)))))(len(PIEZAS), TAU * (k + f * .5) / n) for k in range(n) if math.sin(TAU * (k + f * .5) / n) < .965]
     for a, z in ((-20, 14), (30, 25), (-35, 36)):  # ventanucos
         i = len(PIEZAS); caja((0, .3, 0), (1.5, 1, 2.8), m.neg, bisel=.05); [caja((s * .95, 0, 0), (.5, 1, 3), m.pieb, bisel=.1) for s in (-1, 1)]; caja((0, -.15, -1.65), (2.7, 1.3, .4), m.pieb, bisel=.1); [(lambda j, b: (caja((0, 0, 0), (.62, 1.05, .6), m.pieb, bisel=.08), grupo(j, (-math.cos(b) * .95, 0, 1.4 + math.sin(b) * .8), (0, -(90 - math.degrees(b)), 0))))(len(PIEZAS), math.radians(18 + q * 36)) for q in range(5)]; caja((0, -.12, 0), (.1, .1, 2.8), m.oscz); caja((0, -.12, 0), (1.5, .1, .1), m.osc); grupo(i, (0, -12.45, z)); grupo(i, rot=(0, 0, a))
     for k in range(24): a = TAU * k / 24; x, y = math.cos(a), math.sin(a); tubo([(x * 12.2, y * 12.2, 44.6), (x * 13.2, y * 13.2, 45.4), (x * 14, y * 14, 46.6), (x * 15.2, y * 15.2, 47.6)], [.3, .42, .4, .3], m.hie, 7, 12); esfera((x * 13.4, y * 13.4, 46.7), .3, m.hie, 8)
-    torno([(12, 47.6), (15.7, 47.6), (15.9, 47.8), (15.9, 48.2), (15.7, 48.4), (12, 48.4)], m.hie, 64)
+    torno([(12, 47.6), (15.7, 47.6), (15.9, 47.8), (15.9, 48.2), (15.7, 48.4), (12, 48.4)], m.hie, 64, cerrado=True)
     for z in (49.6, 50.9): torno([(15.4, z), (15.5, z + .08), (15.4, z + .16), (15.3, z + .08)], m.hie, 64, cerrado=True)
     torno([(15.35, 51.9), (15.55, 52), (15.5, 52.25), (15.3, 52.2)], m.lat, 64, cerrado=True)
     for k in range(48): a = TAU * k / 48; x, y = math.cos(a) * 15.4, math.sin(a) * 15.4; tubo([(x, y, 48.3), (x, y, 52)], .16 if k % 4 == 0 else .07, m.hie, 6); k % 4 == 0 and esfera((x, y, 52.5), .32, m.lat, 10)
@@ -293,16 +293,16 @@ def pasillo():
         caja((-29.4, s * 3.6, 5), (11, .6, 9.2), m.cal, bisel=0); [caja((x, s * 3.95, 5), (.45, .25, 9.2), m.oscz) for x in (-33.6, -29.4, -25.4)]; caja((-29.4, s * 3.95, 9.3), (11, .3, .5), m.osc)
         for f in range(2):
             x = -34.8 + f * .7
-            while x < -24.6: w = R(1.4, 2.3); caja((x + w / 2, s * 4.05, .55 + f * .95), (w - .1, .7, .9), random.choice((m.pie, m.pieb)), (0, 0, R(-2, 2)), .13, 1); x += w
+            while x < -25.2: w = min(R(1.4, 2.3), -24.6 - x); caja((x + w / 2, s * 4.05, .55 + f * .95), (w - .1, .7, .9), random.choice((m.pie, m.pieb)), (0, 0, R(-2, 2)), .13, 1); x += w
         for f in range(4):
             x = -35 + (f % 2) * .8
-            while x < -24.2: w = R(1.4, 2); caja((x + w / 2, s * (4.5 - f * 1.22), 9.75 + f * .66), (w - .08, 1.75, .17), random.choice((m.piz, m.piz2)), (-s * 28, 0, R(-1.5, 1.5)), .05, 1); x += w
+            while x < -25: w = min(R(1.4, 2), -24.5 - x); caja((x + w / 2, s * (4.5 - f * 1.22), 9.75 + f * .66), (w - .08, 1.75, .17), random.choice((m.piz, m.piz2)), (-s * 28, 0, R(-1.5, 1.5)), .05, 1); x += w
         ventana(-31.5, s * 3.9, 5.6, 0 if s < 0 else 180, m, 2.2, 3, False)
-    tubo([(-35, 0, 12.15), (-24.2, 0, 12.15)], .45, m.cor, 10)
+    tubo([(-35, 0, 12.15), (-24.6, 0, 12.15)], .45, m.cor, 10)
 
 def linterna():
     """Sala de la lampara: acristalado en rombos, cupula de cobre y veleta."""
-    m = M(); cob = mat('#d8694c', '#8b3c2d', .7, .5, .2, bump=.4); torno([(11.9, 48.4), (12, 48.5), (12, 49.4), (11.6, 49.5), (11.3, 48.5)], m.cre, 64); torno([(11.4, 55.4), (12, 55.5), (12.3, 56), (11.4, 56.1)], m.hie, 64)
+    m = M(); cob = mat('#d8694c', '#8b3c2d', .7, .5, .2, bump=.4); torno([(11.9, 48.4), (12, 48.5), (12, 49.4), (11.6, 49.5), (11.3, 48.5)], m.cre, 64, cerrado=True); torno([(11.4, 55.4), (12, 55.5), (12.3, 56), (11.4, 56.1)], m.hie, 64, cerrado=True)
     n = 16; q = lambda k, z: (math.cos(TAU * k / n) * 11.6, math.sin(TAU * k / n) * 11.6, z)
     for k in range(n): tubo([q(k, 49.3), q(k, 55.7)], .2, m.hie, 7); [tubo([q(k + (t if s else 1 - t), 49.4 + 6.1 * t) for t in np.linspace(0, 1, 6)], .08, m.hie, 5) for s in (0, 1)]
     pr = [(12.9, 55.8), (13.1, 56), (12.9, 56.4), (12.1, 57.3), (10.7, 59.2), (8.6, 61), (6, 62.4), (3.2, 63.3), (2.2, 63.5), (2.0, 64.6), (2.4, 64.8), (1.7, 65.6), (.6, 66.2), (.001, 66.3)]; torno(pr, cob, 64)

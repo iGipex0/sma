@@ -162,6 +162,7 @@ function meta.__newindex(self, k, v)
 		end
 	end
 	d.props[k] = v
+	if old ~= v and d.propSignals and d.propSignals[k] then d.propSignals[k]:Fire() end
 	if isA(d.class, "Model") or k ~= "CFrame" then return end
 	-- las piezas soldadas siguen a la raiz
 	if old and d.name == "HumanoidRootPart" and d.parent then
@@ -212,7 +213,14 @@ function M.SetAttribute(s, k, v)
 	if d.attrSignals[k] then d.attrSignals[k]:Fire() end
 end
 function M.GetAttributeChangedSignal(s, k) local d = data[s]; d.attrSignals[k] = d.attrSignals[k] or Signal(); return d.attrSignals[k] end
-function M.GetPropertyChangedSignal() return Signal() end
+function M.GetPropertyChangedSignal(s, k) local d = data[s]; d.propSignals = d.propSignals or {}; d.propSignals[k] = d.propSignals[k] or Signal(); return d.propSignals[k] end
+function M.Clone(s)
+	local d = data[s]
+	local c = I.new(d.class)
+	data[c].name, data[c].props, data[c].attrs = d.name, table.clone(d.props), table.clone(d.attrs)
+	for _, x in d.children do x:Clone().Parent = c end
+	return c
+end
 function M.GetPivot(s) return s.PrimaryPart.CFrame end
 function M.PivotTo(s, cf)
 	local root = s.PrimaryPart
@@ -248,7 +256,7 @@ local cam = I.new("Camera") cam.CFrame = CF.new(0, 5, 0) data[cam].props.Viewpor
 data[workspace_].props.CurrentCamera = cam
 local lighting = service("Lighting") lighting.ClockTime = 14
 I.new("ColorCorrectionEffect").Parent = lighting
-service("ReplicatedStorage") service("ServerScriptService") service("StarterPlayer") service("SoundService")
+service("ServerStorage") service("ReplicatedStorage") service("ServerScriptService") service("StarterPlayer") service("SoundService")
 service("RunService", { IsStudio = function() return true end })
 service("Players", { GetPlayers = function() local o = {} for _, c in data[services.Players].children do table.insert(o, c) end return o end, GetPlayerByUserId = function(_, id) for _, p in data[services.Players].children do if p.UserId == id then return p end end return nil end })
 service("Debris", { AddItem = function(_, i, t) task_.delay(t, function() i:Destroy() end) end })

@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Ui = require(script.Parent:WaitForChild("Ui"))
 local Config = require(ReplicatedStorage.Shared.Config)
 local EnemyBuilder = require(ReplicatedStorage.Shared.EnemyBuilder)
+EnemyBuilder.Models = require(ReplicatedStorage.Shared.Models)
 
 local Effects = {}
 local player = Players.LocalPlayer
@@ -104,7 +105,7 @@ function handlers.scare(enemyId)
 	flash.BackgroundColor3 = Color3.fromRGB(120, 24, 18)
 	flash.BackgroundTransparency = 0.35
 	Ui.tween(flash, 1.1, { BackgroundTransparency = 1 })
-	if enemyId and EnemyBuilder.Specs[enemyId] then
+	if enemyId and EnemyBuilder.can(enemyId) then
 		face:ClearAllChildren()
 		faceCam = Ui.new("Camera", { Parent = face, FieldOfView = 50 })
 		face.CurrentCamera = faceCam
@@ -321,6 +322,12 @@ function Effects.start(send: (string, any?) -> ())
 			local hinge = CFrame.new(-d.Size.X / 2, 0, 0)
 			local open = closed * hinge * CFrame.Angles(0, math.rad(100), 0) * hinge:Inverse()
 			d.CFrame = d.CFrame:Lerp(if near then open else closed, math.min(1, dt * 7))
+			for _, p in d:GetChildren() do
+				local offset = p:GetAttribute("Offset")
+				if offset then
+					p.CFrame = d.CFrame * offset
+				end
+			end
 		end
 		-- perros, incluidas las imitaciones
 		for _, m in workspace:GetChildren() do
